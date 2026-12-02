@@ -11,6 +11,8 @@ public class MyRobotController : MonoBehaviour
     public float maxTorque = 2.0f;
     private Vector3 speed;
     private Vector3 torque;
+    private Transform transform;
+    [SerializeField] private Camera camera;
     private Rigidbody rb;
     [Header("Robot Joints")]
     public List<Transform> joints;
@@ -50,6 +52,8 @@ public class MyRobotController : MonoBehaviour
     private void Start()
     {
         rb = this.GetComponent<Rigidbody>();
+        camera = this.GetComponent<Camera>();
+        transform = this.GetComponent<Transform>();
     }
     private void Update()
     {
@@ -95,16 +99,24 @@ public class MyRobotController : MonoBehaviour
         }
 
         if(Input.GetKey(KeyCode.W))
-            speed += Vector3.forward * force;
+            speed += rb.transform.forward * force;
 
         if(Input.GetKey(KeyCode.S))
-            speed += Vector3.back * force;
+            speed += rb.transform.forward * -force;
 
         if(Input.GetKey(KeyCode.D))
             torque += Vector3.up * force;
+        else if(Input.GetKeyUp(KeyCode.D))
+        {
+            rb.angularVelocity *= 0;
+        }
 
         if(Input.GetKey(KeyCode.A))
             torque += Vector3.up * -force;
+        else if(Input.GetKeyUp(KeyCode.A))
+        {
+            rb.angularVelocity *= 0;
+        }
     }
 
     private void Movement()
@@ -199,9 +211,13 @@ public class MyRobotController : MonoBehaviour
 
                 currentAnglesX[i] = angleX;
 
+                Vector3 worldAxisX = transform.TransformDirection(
+                    rotationAxisX
+                ).normalized;
+
                 FK.ApplyFK(
                     joints,
-                    rotationAxisX,
+                    worldAxisX,
                     appliedAngleX,
                     i
                 );
@@ -249,9 +265,13 @@ public class MyRobotController : MonoBehaviour
 
                 currentAnglesY[i] = angleY;
 
+                Vector3 worldAxisY = transform.TransformDirection(
+                    rotationAxisY
+                ).normalized;
+
                 FK.ApplyFK(
                     joints,
-                    rotationAxisY,
+                    worldAxisY,
                     appliedAngleY,
                     i
                 );
