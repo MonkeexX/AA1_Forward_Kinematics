@@ -5,14 +5,12 @@ using UnityEngine;
 
 public class MyRobotController : MonoBehaviour
 {
-    [Header("Robot Movement")]
-    public float force = 1.0f;
-    public float maxSpeed = 10.0f;
-    public float maxTorque = 2.0f;
-    private Vector3 speed;
-    private Vector3 torque;
-    private Transform transform;
-    [SerializeField] private Camera camera;
+    [Header("Tracked Movement")]
+    public float trackSpeed = 5f;
+    public float turnSpeed = 2f;
+    public float trackDistance = 2f;
+    private float leftTrack;
+    private float rightTrack;
     private Rigidbody rb;
     [Header("Robot Joints")]
     public List<Transform> joints;
@@ -52,8 +50,6 @@ public class MyRobotController : MonoBehaviour
     private void Start()
     {
         rb = this.GetComponent<Rigidbody>();
-        camera = this.GetComponent<Camera>();
-        transform = this.GetComponent<Transform>();
     }
     private void Update()
     {
@@ -86,47 +82,66 @@ public class MyRobotController : MonoBehaviour
         }
         if (Input.GetKeyDown(KeyCode.Alpha2)){
             activeJoint = 1;
-            rb.linearVelocity = Vector3.ClampMagnitude(
-            rb.linearVelocity,
-            maxSpeed
-            );
-            
             Debug.Log(activeJoint);
         }
         if (Input.GetKeyDown(KeyCode.Alpha3)){
             activeJoint = 2;
             Debug.Log(activeJoint);
         }
-
-        if(Input.GetKey(KeyCode.W))
-            speed += rb.transform.forward * force;
-
-        if(Input.GetKey(KeyCode.S))
-            speed += rb.transform.forward * -force;
-
-        if(Input.GetKey(KeyCode.D))
-            torque += Vector3.up * force;
-        else if(Input.GetKeyUp(KeyCode.D))
-        {
-            rb.angularVelocity *= 0;
-        }
-
-        if(Input.GetKey(KeyCode.A))
-            torque += Vector3.up * -force;
-        else if(Input.GetKeyUp(KeyCode.A))
-        {
-            rb.angularVelocity *= 0;
-        }
     }
 
     private void Movement()
+{
+    leftTrack = 0f;
+    rightTrack = 0f;
+
+    // Movimiento hacia delante y atrás
+    if (Input.GetKey(KeyCode.W))
     {
-        rb.AddForce(speed);
-        rb.AddTorque(torque);
-        rb.linearVelocity = Vector3.ClampMagnitude(rb.linearVelocity,maxSpeed);
-        rb.angularVelocity = Vector3.ClampMagnitude(rb.angularVelocity,maxTorque);
-        //Debug.Log(rb.linearVelocity);
+        leftTrack += trackSpeed;
+        rightTrack += trackSpeed;
     }
+
+    if (Input.GetKey(KeyCode.S))
+    {
+        leftTrack -= trackSpeed;
+        rightTrack -= trackSpeed;
+    }
+
+    // Giro diferencial
+    if (Input.GetKey(KeyCode.A))
+    {
+        leftTrack += turnSpeed;
+        rightTrack -= turnSpeed;
+    }
+
+    if (Input.GetKey(KeyCode.D))
+    {
+        leftTrack -= turnSpeed;
+        rightTrack += turnSpeed;
+    }
+
+    // Velocidad lineal
+    float linearSpeed = (leftTrack + rightTrack) / 2f;
+
+    // Velocidad angular
+    float angularSpeed = (rightTrack - leftTrack) / trackDistance;
+
+    // Aplicar movimiento
+    Vector3 forwardMovement = transform.forward * linearSpeed;
+
+    rb.linearVelocity = new Vector3(
+        forwardMovement.x,
+        rb.linearVelocity.y,
+        forwardMovement.z
+    );
+
+    rb.angularVelocity = new Vector3(
+        rb.angularVelocity.x,
+        angularSpeed,
+        rb.angularVelocity.z
+    );
+}
 
     void RotateJoint(float angle, bool axisX)
     {
