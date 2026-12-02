@@ -1,9 +1,17 @@
 
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class MyRobotController : MonoBehaviour
 {
+    [Header("Robot Movement")]
+    public float force = 1.0f;
+    public float maxSpeed = 10.0f;
+    public float maxTorque = 2.0f;
+    private Vector3 speed;
+    private Vector3 torque;
+    private Rigidbody rb;
     [Header("Robot Joints")]
     public List<Transform> joints;
 
@@ -38,9 +46,15 @@ public class MyRobotController : MonoBehaviour
     private float[] interpolationProgressX = { 1f, 1f, 1f };
     private float[] interpolationProgressY = { 1f, 1f, 1f };
 
+
+    private void Start()
+    {
+        rb = this.GetComponent<Rigidbody>();
+    }
     private void Update()
     {
         HandleInput();
+        Movement();
         UpdateJointRotation();
         UpdateArmVisuals();
     }
@@ -48,28 +62,58 @@ public class MyRobotController : MonoBehaviour
     void HandleInput()
     {
         // ROTACION X
-        if (Input.GetKey(KeyCode.Q))
+        if (Input.GetKey(KeyCode.LeftControl))
             RotateJoint(-rotationStep * Time.deltaTime, true);
 
-        else if (Input.GetKey(KeyCode.E))
+        else if (Input.GetKey(KeyCode.LeftShift))
             RotateJoint(rotationStep * Time.deltaTime, true);
 
         // ROTACION Y
-        if (Input.GetKey(KeyCode.R))
+        if (Input.GetKey(KeyCode.Q))
             RotateJoint(-rotationStep * Time.deltaTime, false);
 
-        else if (Input.GetKey(KeyCode.F))
+        else if (Input.GetKey(KeyCode.E))
             RotateJoint(rotationStep * Time.deltaTime, false);
 
         // Seleccion de articulacion
-        if (Input.GetKeyDown(KeyCode.Alpha1))
+        if (Input.GetKeyDown(KeyCode.Alpha1)){
             activeJoint = 0;
-
-        if (Input.GetKeyDown(KeyCode.Alpha2))
+            Debug.Log(activeJoint);
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha2)){
             activeJoint = 1;
-
-        if (Input.GetKeyDown(KeyCode.Alpha3))
+            rb.linearVelocity = Vector3.ClampMagnitude(
+            rb.linearVelocity,
+            maxSpeed
+            );
+            
+            Debug.Log(activeJoint);
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha3)){
             activeJoint = 2;
+            Debug.Log(activeJoint);
+        }
+
+        if(Input.GetKey(KeyCode.W))
+            speed += Vector3.forward * force;
+
+        if(Input.GetKey(KeyCode.S))
+            speed += Vector3.back * force;
+
+        if(Input.GetKey(KeyCode.D))
+            torque += Vector3.up * force;
+
+        if(Input.GetKey(KeyCode.A))
+            torque += Vector3.up * -force;
+    }
+
+    private void Movement()
+    {
+        rb.AddForce(speed);
+        rb.AddTorque(torque);
+        rb.linearVelocity = Vector3.ClampMagnitude(rb.linearVelocity,maxSpeed);
+        rb.angularVelocity = Vector3.ClampMagnitude(rb.angularVelocity,maxTorque);
+        //Debug.Log(rb.linearVelocity);
     }
 
     void RotateJoint(float angle, bool axisX)
