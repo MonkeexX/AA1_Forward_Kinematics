@@ -25,11 +25,11 @@ public class MyRobotController : MonoBehaviour
 
     private int activeJoint = 0;
 
-    private float[] minAnglesX = { -90f, -120f, -135f };
-    private float[] maxAnglesX = { 90f, 120f, 135f };
+    private float[] minAnglesX = { -0.75f, -1f, -1.125f };
+    private float[] maxAnglesX = { 0.75f, 1f, 1.125f };
 
-    private float[] minAnglesY = { -90f, -120f, -135f };
-    private float[] maxAnglesY = { 90f, 120f, 135f };
+    private float[] minAnglesY = { -1.5f, -2f, -2.25f };
+    private float[] maxAnglesY = { 1.5f, 2f, 2.25f };
 
     // Angulos X
     private float[] targetAnglesX = { 0f, 0f, 0f };
@@ -95,7 +95,7 @@ public class MyRobotController : MonoBehaviour
     leftTrack = 0f;
     rightTrack = 0f;
 
-    // Movimiento hacia delante y atr√°s
+    // Movimiento hacia delante y atr·s
     if (Input.GetKey(KeyCode.W))
     {
         leftTrack += trackSpeed;
